@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Air Bubble Cost Calculator — HSL Cartons</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy-950:#0A1A2C;
+    --navy-800:#123354;
+    --navy-700:#1B4870;
+    --steel-500:#3E7CA6;
+    --kraft-500:#BE7F4E;
+    --kraft-300:#E0B98A;
+    --paper-50:#F6F3EC;
+    --paper-100:#EFEAE0;
+    --ink-900:#161A1F;
+    --ink-600:#565F6B;
+    --ink-400:#8992A0;
+    --line:#DCD5C6;
+    --ok-green:#3D7A5C;
+    --radius:10px;
+    --shadow-card: 0 1px 2px rgba(10,26,44,0.06), 0 8px 24px -12px rgba(10,26,44,0.18);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper-50);
+    color:var(--ink-900);
+    font-family:'Inter',system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    line-height:1.45;
+  }
+  ::selection{ background: var(--kraft-300); }
+
+  .app{max-width:1180px;margin:0 auto;padding:0 20px 64px;}
+
+  /* ---------- HERO / HEADER ---------- */
+  .hero{
+    position:relative;
+    background:
+      radial-gradient(circle at 6px 6px, rgba(255,255,255,0.07) 2.4px, transparent 2.6px),
+      linear-gradient(135deg, var(--navy-950), var(--navy-800) 60%, var(--navy-700));
+    background-size: 28px 28px, cover;
+    color:#F4F1E9;
+    border-radius:0 0 20px 20px;
+    padding:36px 28px 30px;
+    margin:0 -20px 28px;
+    overflow:hidden;
+  }
+  .hero::after{
+    content:"";
+    position:absolute; right:-40px; bottom:-60px;
+    width:220px;height:220px;border-radius:50%;
+    background: radial-gradient(circle, rgba(190,127,78,0.35), transparent 70%);
+  }
+  .hero-eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--kraft-300); font-weight:600; margin-bottom:10px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .hero-eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--kraft-300);}
+  .hero h1{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:clamp(24px,4vw,34px);
+    font-weight:700; margin:0 0 8px; letter-spacing:-0.01em;
+  }
+  .hero p{margin:0; color:#C9D2DD; font-size:14.5px; max-width:640px;}
+
+  /* ---------- LAYOUT ---------- */
+  .layout{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap:22px;
+    align-items:start;
+  }
+  @media (max-width: 900px){
+    .layout{grid-template-columns:1fr;}
+  }
+
+  .panel{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow-card);
+  }
+
+  /* ---------- INPUT PANEL ---------- */
+  .panel--input{padding:24px 24px 20px;}
+  .section-label{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px; letter-spacing:.12em; text-transform:uppercase;
+    color:var(--kraft-500); font-weight:700; margin:0 0 10px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .section-label:not(:first-child){margin-top:22px;}
+  .section-label::before{
+    content:""; width:14px; height:2px; background:var(--kraft-500); display:inline-block;
+  }
+
+  .seg{
+    display:flex; gap:8px; flex-wrap:wrap;
+  }
+  .seg button{
+    flex:1 1 auto;
+    min-width:84px;
+    padding:10px 12px;
+    border:1px solid var(--line);
+    background:var(--paper-100);
+    color:var(--ink-600);
+    border-radius:8px;
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:13.5px;
+    cursor:pointer;
+    transition:all .15s ease;
+  }
+  .seg button:hover{border-color:var(--steel-500);}
+  .seg button.active{
+    background:var(--navy-800);
+    border-color:var(--navy-800);
+    color:#fff;
+  }
+  .seg .hint{
+    width:100%;
+    font-size:11.5px;
+    color:var(--ink-400);
+    margin-top:4px;
+  }
+
+  .field-row{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px;}
+  .field-row.single{grid-template-columns:1fr;}
+  .field{display:flex; flex-direction:column; gap:6px;}
+  .field label{
+    font-size:12.5px; color:var(--ink-600); font-weight:600;
+  }
+  .field .unit{font-weight:400; color:var(--ink-400);}
+  .field input[type=number], .field input[type=text]{
+    font-family:'JetBrains Mono',monospace;
+    font-size:14.5px;
+    padding:9px 10px;
+    border:1px solid var(--line);
+    border-radius:7px;
+    background:var(--paper-50);
+    color:var(--ink-900);
+    width:100%;
+  }
+  .field input:focus{
+    outline:2px solid var(--steel-500);
+    outline-offset:1px;
+    background:#fff;
+  }
+
+  .thick-quick{display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;}
+  .thick-quick button{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px; font-weight:600;
+    padding:5px 10px;
+    border:1px dashed var(--line);
+    background:transparent;
+    color:var(--ink-600);
+    border-radius:20px;
+    cursor:pointer;
+  }
+  .thick-quick button:hover, .thick-quick button.active{
+    border-color:var(--kraft-500); color:var(--kraft-500); background:#FBF4EC;
+  }
+
+  .pcr-ratio{margin-top:10px; display:none;}
+  .pcr-ratio.show{display:block;}
+
+  details.advanced{
+    margin-top:22px;
+    border-top:1px dashed var(--line);
+    padding-top:14px;
+  }
+  details.advanced summary{
+    cursor:pointer;
+    font-family:'JetBrains Mono',monospace;
+    font-size:11.5px; letter-spacing:.1em; text-transform:uppercase;
+    font-weight:700; color:var(--ink-600);
+    list-style:none;
+  }
+  details.advanced summary::-webkit-details-marker{display:none;}
+  details.advanced summary::before{
+    content:"▸ "; color:var(--kraft-500);
+  }
+  details.advanced[open] summary::before{ content:"▾ "; }
+  .adv-grid{
+    display:grid; grid-template-columns:1fr 1fr; gap:10px 12px; margin-top:14px;
+  }
+  .adv-grid .field label{font-size:11.5px;}
+  .adv-note{
+    font-size:11.5px; color:var(--ink-400); margin-top:12px; line-height:1.5;
+  }
+
+  /* ---------- OUTPUT PANEL (ticket style) ---------- */
+  .panel--output{
+    position:relative;
+    padding:0 0 22px;
+    background:var(--navy-950);
+    color:#EDEAE1;
+    overflow:hidden;
+  }
+  .ticket-top{
+    background: repeating-linear-gradient(90deg, var(--kraft-500) 0 14px, transparent 14px 24px);
+    height:5px; width:100%;
+  }
+  .ticket-holes{
+    display:flex; justify-content:space-between; padding:0 18px; margin-top:-3px;
+  }
+  .ticket-holes span{
+    width:9px;height:9px;border-radius:50%;background:var(--paper-50);
+    margin-top:-4px;
+  }
+  .output-head{
+    padding:20px 24px 12px;
+    display:flex; justify-content:space-between; align-items:flex-start;
+  }
+  .output-head .tag{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px; letter-spacing:.12em; text-transform:uppercase;
+    color:var(--kraft-300); font-weight:700;
+  }
+  .output-head .spec{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px; color:#9FB0C2; text-align:right; line-height:1.6;
+  }
+
+  .price-hero{
+    margin:6px 24px 18px;
+    padding:18px 18px;
+    background:linear-gradient(135deg, rgba(190,127,78,0.16), rgba(190,127,78,0.04));
+    border:1px solid rgba(190,127,78,0.35);
+    border-radius:10px;
+  }
+  .price-hero .label{
+    font-size:12px; color:#C9D2DD; margin-bottom:4px;
+  }
+  .price-hero .value{
+    font-family:'JetBrains Mono',monospace;
+    font-size:clamp(28px,4vw,38px);
+    font-weight:700; color:#fff; letter-spacing:-0.02em;
+  }
+  .price-hero .value small{font-size:14px; font-weight:500; color:#C9D2DD;}
+  .price-hero .sub{
+    display:flex; gap:18px; margin-top:10px; flex-wrap:wrap;
+  }
+  .price-hero .sub div{font-size:12.5px; color:#9FB0C2;}
+  .price-hero .sub b{
+    display:block; font-family:'JetBrains Mono',monospace;
+    color:#F4F1E9; font-size:14.5px; font-weight:600;
+  }
+
+  .breakdown{margin:0 24px;}
+  .b-row{
+    display:flex; justify-content:space-between; align-items:baseline;
+    padding:9px 0;
+    border-bottom:1px dashed rgba(255,255,255,0.12);
+    font-size:13.5px;
+  }
+  .b-row .k{color:#B7C1CD;}
+  .b-row .v{
+    font-family:'JetBrains Mono',monospace;
+    color:#F4F1E9; font-weight:600;
+  }
+  .b-row.total{
+    border-bottom:none; border-top:1px solid rgba(255,255,255,0.25);
+    margin-top:4px; padding-top:12px;
+  }
+  .b-row.total .k{color:#F4F1E9; font-weight:700;}
+  .b-row.total .v{color:var(--kraft-300); font-size:15px;}
+
+  .order-summary{
+    margin:18px 24px 0;
+    padding:14px 16px;
+    background:rgba(255,255,255,0.05);
+    border-radius:8px;
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;
+  }
+  .order-summary .k{font-size:12px; color:#9FB0C2;}
+  .order-summary .v{
+    font-family:'JetBrains Mono',monospace; font-size:19px; font-weight:700; color:#fff;
+  }
+
+  footer{
+    text-align:center; margin-top:30px; font-size:12px; color:var(--ink-400);
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="hero">
+    <div class="hero-eyebrow"><span class="dot"></span>HSL CARTONS — COSTING TOOL</div>
+    <h1>Air Bubble Cost &amp; Pricing Calculator</h1>
+    <p>คำนวณต้นทุนและกำหนดราคาขายผลิตภัณฑ์ Air Bubble (SS / DS) ทั้งแบบม้วนสำเร็จ ตัดแผ่น และซีลขึ้นรูปถุง — รองรับสเปค Virgin 100% และ PCR 50%</p>
+  </div>
+
+  <div class="layout">
+
+    <!-- ============ INPUT PANEL ============ -->
+    <section class="panel panel--input">
+
+      <div class="section-label">ชนิดสินค้า</div>
+      <div class="seg" id="seg-product">
+        <button data-value="BUBBLE" class="active">Air Bubble<br><span style="font-weight:400;font-size:11px;opacity:.75">บับเบิ้ลธรรมดา</span></button>
+        <button data-value="BUBBLE_NW_PRINT">Air Bubble + Non-Woven + PE Film พิมพ์ลาย<br><span style="font-weight:400;font-size:11px;opacity:.75">ประกบนอนวูเวน + พิมพ์ลาย</span></button>
+      </div>
+
+      <div id="wrap-layer">
+        <div class="section-label">โครงสร้างฟิล์มบับเบิ้ล</div>
+        <div class="seg" id="seg-layer">
+          <button data-value="SS" class="active">SS<br><span style="font-weight:400;font-size:11px;opacity:.75">Single Side</span></button>
+          <button data-value="DS">DS<br><span style="font-weight:400;font-size:11px;opacity:.75">Double Side</span></button>
+        </div>
+      </div>
+
+      <div id="wrap-nonwoven" style="display:none;">
+        <div class="section-label">สเปค Non-Woven ที่ประกบ</div>
+        <div class="field-row">
+          <div class="field"><label>น้ำหนักผ้า Non-Woven <span class="unit">(g/m²)</span></label><input type="number" id="nwGsm" value="30" min="0" step="1"></div>
+          <div class="field"><label>ราคา Non-Woven <span class="unit">(บาท/กก.)</span></label><input type="number" id="nwPrice" value="65" min="0" step="0.5"></div>
+        </div>
+        <div class="field-row single">
+          <div class="field"><label>ค่าประกบ/ลามิเนต <span class="unit">(บาท/ตร.ม.)</span></label><input type="number" id="laminateCost" value="1.20" min="0" step="0.05"></div>
+        </div>
+      </div>
+
+      <div id="wrap-printing" style="display:none;">
+        <div class="section-label">สเปคการพิมพ์ลาย (PE Film)</div>
+        <div class="field-row">
+          <div class="field"><label>ความหนาฟิล์มพิมพ์ลายสำเร็จ <span class="unit">(micron)</span></label><input type="number" id="printFilmThickness" value="25" min="0" step="1"></div>
+          <div class="field"><label>ราคา PE Film พิมพ์ลายสำเร็จ <span class="unit">(บาท/กก.)</span></label><input type="number" id="printFilmPrice" value="55" min="0" step="0.5"></div>
+        </div>
+        <p class="adv-note" style="margin-top:2px;">น้ำหนักฟิล์มพิมพ์ลายสำเร็จคำนวณจากความหนา × ความหนาแน่นพลาสติก (ใช้ค่าความหนาแน่นเดียวกับที่ตั้งค่าไว้ในส่วนตั้งค่าขั้นสูง) แล้วคูณด้วยพื้นที่ต่อหน่วย</p>
+      </div>
+
+      <div class="section-label">รูปแบบสินค้า</div>
+      <div class="seg" id="seg-format">
+        <button data-value="ROLL" class="active">ม้วนสำเร็จ<br><span style="font-weight:400;font-size:11px;opacity:.75">Roll</span></button>
+        <button data-value="SHEET">ตัดแผ่น<br><span style="font-weight:400;font-size:11px;opacity:.75">Sheet</span></button>
+        <button data-value="BAG">ซีลขึ้นรูปถุง<br><span style="font-weight:400;font-size:11px;opacity:.75">Bag</span></button>
+      </div>
+
+      <div class="section-label">สเปคเม็ดพลาสติก</div>
+      <div class="seg" id="seg-resin">
+        <button data-value="VIRGIN" class="active">Virgin 100%</button>
+        <button data-value="PCR">PCR 50%</button>
+      </div>
+      <div class="pcr-ratio" id="pcr-ratio-wrap">
+        <div class="field">
+          <label>สัดส่วน PCR ในเนื้อพลาสติก <span class="unit">(%)</span></label>
+          <input type="number" id="pcrRatio" value="50" min="0" max="100" step="1">
+        </div>
+      </div>
+
+      <div class="section-label">ความหนา</div>
+      <div class="field">
+        <label>ความหนาที่เดิน <span class="unit">(micron)</span></label>
+        <input type="number" id="thickness" value="60" min="1" step="1">
+      </div>
+      <div class="thick-quick" id="thick-quick">
+        <button data-value="40">40</button>
+        <button data-value="50">50</button>
+        <button data-value="60">60</button>
+        <button data-value="70">70</button>
+        <button data-value="80">80</button>
+        <button data-value="100">100</button>
+      </div>
+
+      <div class="section-label">ขนาดสินค้า</div>
+      <div id="dims-roll" class="field-row">
+        <div class="field"><label>ความกว้างม้วน <span class="unit">(cm)</span></label><input type="number" id="rollWidth" value="100" min="0"></div>
+        <div class="field"><label>ความยาว/ม้วน <span class="unit">(m)</span></label><input type="number" id="rollLength" value="100" min="0"></div>
+      </div>
+      <div id="dims-sheet" class="field-row" style="display:none;">
+        <div class="field"><label>ความกว้างแผ่น <span class="unit">(cm)</span></label><input type="number" id="sheetWidth" value="100" min="0"></div>
+        <div class="field"><label>ความยาวแผ่น <span class="unit">(cm)</span></label><input type="number" id="sheetLength" value="150" min="0"></div>
+      </div>
+
+      <div class="field-row single">
+        <div class="field">
+          <label id="qty-label">จำนวนที่ต้องการผลิต <span class="unit">(ม้วน)</span></label>
+          <input type="number" id="qty" value="100" min="1" step="1">
+        </div>
+      </div>
+
+      <details class="advanced">
+        <summary>ตั้งค่าขั้นสูง (ราคาวัตถุดิบ / ค่าแปรรูป / มาร์จิ้น)</summary>
+        <div class="adv-grid">
+          <div class="field"><label>ความหนาแน่นพลาสติก <span class="unit">(g/cm³)</span></label><input type="number" id="density" value="0.92" step="0.01"></div>
+          <div class="field"><label>ราคา Virgin <span class="unit">(บาท/กก.)</span></label><input type="number" id="virginPrice" value="42" step="0.5"></div>
+          <div class="field"><label>ราคา PCR <span class="unit">(บาท/กก.)</span></label><input type="number" id="pcrPrice" value="36" step="0.5"></div>
+          <div class="field"><label>ค่าแปรรูป/เป่าฟิล์ม <span class="unit">(บาท/กก.)</span></label><input type="number" id="processingCost" value="8" step="0.5"></div>
+          <div class="field"><label>ค่าตัดแผ่น <span class="unit">(บาท/แผ่น)</span></label><input type="number" id="cuttingCost" value="0.15" step="0.01"></div>
+          <div class="field"><label>ค่าซีลถุง <span class="unit">(บาท/ใบ)</span></label><input type="number" id="sealingCost" value="0.35" step="0.01"></div>
+          <div class="field"><label>Structure Factor — SS</label><input type="number" id="factorSS" value="0.60" step="0.01"></div>
+          <div class="field"><label>Structure Factor — DS</label><input type="number" id="factorDS" value="0.85" step="0.01"></div>
+          <div class="field"><label>Scrap / ของเสีย <span class="unit">(%)</span></label><input type="number" id="scrapPct" value="3" step="0.5"></div>
+          <div class="field"><label>Overhead <span class="unit">(%)</span></label><input type="number" id="overheadPct" value="8" step="0.5"></div>
+          <div class="field"><label>มาร์จิ้นที่ต้องการ <span class="unit">(% จากต้นทุน)</span></label><input type="number" id="marginPct" value="15" step="0.5"></div>
+        </div>
+        <p class="adv-note">
+          น้ำหนักต่อพื้นที่ (GSM) คำนวณจาก: ความหนา (micron) × ความหนาแน่น × Structure Factor
+          — Structure Factor คือค่าคงที่ที่ชดเชยช่องอากาศในฟิล์มบับเบิ้ล (SS ใช้เนื้อพลาสติกน้อยกว่า DS ที่มีฟิล์มประกบสองชั้น)
+          ปรับค่านี้ให้ตรงกับข้อมูลจริงของโรงงานได้ตามต้องการ
+        </p>
+      </details>
+
+    </section>
+
+    <!-- ============ OUTPUT PANEL ============ -->
+    <section class="panel panel--output">
+      <div class="ticket-top"></div>
+      <div class="ticket-holes">
+        <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+
+      <div class="output-head">
+        <div class="tag">COST SHEET</div>
+        <div class="spec" id="out-spec">SS · ROLL · VIRGIN 100%<br>60 micron</div>
+      </div>
+
+      <div class="price-hero">
+        <div class="label">ราคาขายแนะนำต่อหน่วย</div>
+        <div class="value" id="out-price">฿0.00 <small id="out-unit-label">/ ม้วน</small></div>
+        <div class="sub">
+          <div>ราคา/กก.<b id="out-pricekg">฿0.00</b></div>
+          <div>ราคา/ตร.ม.<b id="out-pricesqm">฿0.00</b></div>
+          <div>น้ำหนัก/หน่วย<b id="out-weight">0.000 กก.</b></div>
+        </div>
+      </div>
+
+      <div class="breakdown">
+        <div class="b-row"><span class="k">น้ำหนักเนื้อพลาสติก (รวม scrap)</span><span class="v" id="out-effweight">0.000 กก.</span></div>
+        <div class="b-row"><span class="k">ราคาวัตถุดิบเฉลี่ย</span><span class="v" id="out-blendprice">฿0.00 /กก.</span></div>
+        <div class="b-row"><span class="k">ต้นทุนวัตถุดิบ</span><span class="v" id="out-matcost">฿0.00</span></div>
+        <div class="b-row"><span class="k">ต้นทุนแปรรูป/เป่าฟิล์ม</span><span class="v" id="out-proccost">฿0.00</span></div>
+        <div class="b-row" id="row-nonwoven" style="display:none;"><span class="k">ต้นทุน Non-Woven</span><span class="v" id="out-nwcost">฿0.00</span></div>
+        <div class="b-row" id="row-laminate" style="display:none;"><span class="k">ค่าประกบ/ลามิเนต</span><span class="v" id="out-laminatecost">฿0.00</span></div>
+        <div class="b-row" id="row-purchasedfilm" style="display:none;"><span class="k">ต้นทุน PE Film พิมพ์ลายสำเร็จ</span><span class="v" id="out-purchasedfilmcost">฿0.00</span></div>
+        <div class="b-row"><span class="k" id="out-formatlabel">ต้นทุนขึ้นรูป</span><span class="v" id="out-formatcost">฿0.00</span></div>
+        <div class="b-row"><span class="k">Overhead</span><span class="v" id="out-overhead">฿0.00</span></div>
+        <div class="b-row total"><span class="k">ต้นทุนรวมต่อหน่วย</span><span class="v" id="out-totalcost">฿0.00</span></div>
+      </div>
+
+      <div class="order-summary">
+        <div>
+          <div class="k">มูลค่ารวมตามจำนวนที่สั่งผลิต</div>
+          <div class="v" id="out-grandtotal">฿0.00</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="k">จำนวน</div>
+          <div class="v" id="out-qty" style="font-size:15px;">100 ม้วน</div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <footer>HSL Cartons Co., Ltd. — Internal costing tool · ค่าคงที่ทั้งหมดปรับได้ในส่วน &ldquo;ตั้งค่าขั้นสูง&rdquo;</footer>
+</div>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+
+  let state = { product:'BUBBLE', layer:'SS', format:'ROLL', resin:'VIRGIN' };
+
+  function updateProductVisibility(){
+    const wNW = $('wrap-nonwoven'), wPrint = $('wrap-printing');
+    const combined = state.product === 'BUBBLE_NW_PRINT';
+    wNW.style.display = combined ? 'block' : 'none';
+    wPrint.style.display = combined ? 'block' : 'none';
+  }
+
+  function setupSeg(segId, key, onChange){
+    const seg = document.getElementById(segId);
+    seg.querySelectorAll('button').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        seg.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        state[key] = btn.dataset.value;
+        if(onChange) onChange();
+        calculate();
+      });
+    });
+  }
+
+  setupSeg('seg-product','product', updateProductVisibility);
+  setupSeg('seg-layer','layer');
+  setupSeg('seg-format','format', ()=>{
+    const roll = $('dims-roll'), sheet = $('dims-sheet'), qtyLabel = $('qty-label');
+    if(state.format === 'ROLL'){
+      roll.style.display='grid'; sheet.style.display='none';
+      qtyLabel.innerHTML = 'จำนวนที่ต้องการผลิต <span class="unit">(ม้วน)</span>';
+    } else {
+      roll.style.display='none'; sheet.style.display='grid';
+      const label = state.format==='SHEET' ? 'แผ่น' : 'ใบ';
+      qtyLabel.innerHTML = `จำนวนที่ต้องการผลิต <span class="unit">(${label})</span>`;
+    }
+  });
+  setupSeg('seg-resin','resin', ()=>{
+    $('pcr-ratio-wrap').classList.toggle('show', state.resin === 'PCR');
+  });
+
+  $('thick-quick').querySelectorAll('button').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      $('thickness').value = btn.dataset.value;
+      $('thick-quick').querySelectorAll('button').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      calculate();
+    });
+  });
+
+  document.querySelectorAll('input').forEach(inp=>{
+    inp.addEventListener('input', calculate);
+  });
+
+  function num(id){ const v = parseFloat($(id).value); return isNaN(v) ? 0 : v; }
+  function fmt(n, d=2){ return n.toLocaleString('th-TH', {minimumFractionDigits:d, maximumFractionDigits:d}); }
+  function baht(n, d=2){ return '฿' + fmt(n, d); }
+
+  function calculate(){
+    const thickness = num('thickness');
+    const density = num('density');
+    const factor = state.layer === 'SS' ? num('factorSS') : num('factorDS');
+
+    // GSM (g/m^2)
+    const gsm = thickness * density * factor;
+
+    // Area per unit (m^2)
+    let area = 0, unitLabel = '', unitLabelShort = '';
+    if(state.format === 'ROLL'){
+      const w = num('rollWidth')/100;
+      const l = num('rollLength');
+      area = w * l;
+      unitLabel = '/ ม้วน'; unitLabelShort = 'ม้วน';
+    } else {
+      const w = num('sheetWidth')/100;
+      const l = num('sheetLength')/100;
+      area = w * l;
+      unitLabel = state.format === 'SHEET' ? '/ แผ่น' : '/ ใบ';
+      unitLabelShort = state.format === 'SHEET' ? 'แผ่น' : 'ใบ';
+    }
+    if(area < 0) area = 0;
+
+    const weight = area * gsm / 1000; // kg
+    const scrapPct = num('scrapPct');
+    const effWeight = weight * (1 + scrapPct/100);
+
+    // Blended resin price
+    const virginPrice = num('virginPrice');
+    const pcrPrice = num('pcrPrice');
+    const pcrRatio = state.resin === 'PCR' ? num('pcrRatio') : 0;
+    const blendPrice = state.resin === 'VIRGIN'
+      ? virginPrice
+      : (virginPrice * (1 - pcrRatio/100) + pcrPrice * (pcrRatio/100));
+
+    const matCost = effWeight * blendPrice;
+    const procCost = effWeight * num('processingCost');
+
+    let formatCost = 0, formatLabel = 'ต้นทุนขึ้นรูป';
+    if(state.format === 'SHEET'){ formatCost = num('cuttingCost'); formatLabel = 'ต้นทุนตัดแผ่น'; }
+    else if(state.format === 'BAG'){ formatCost = num('sealingCost'); formatLabel = 'ต้นทุนซีลถุง'; }
+    else { formatLabel = 'ต้นทุนขึ้นรูป (ม้วน)'; formatCost = 0; }
+
+    const qty = num('qty');
+
+    // Non-woven lamination + PE Film พิมพ์ลายสำเร็จ (Air Bubble + Non-Woven + PE Film พิมพ์ลาย)
+    let nwCost = 0, laminateCost = 0, purchasedFilmCost = 0;
+    if(state.product === 'BUBBLE_NW_PRINT'){
+      const nwWeight = area * num('nwGsm') / 1000; // kg
+      nwCost = nwWeight * num('nwPrice');
+      laminateCost = area * num('laminateCost');
+
+      const printFilmGsm = num('printFilmThickness') * density;
+      const printFilmWeight = area * printFilmGsm / 1000; // kg
+      purchasedFilmCost = printFilmWeight * num('printFilmPrice');
+    }
+
+    const subtotal = matCost + procCost + formatCost + nwCost + laminateCost + purchasedFilmCost;
+    const overhead = subtotal * (num('overheadPct')/100);
+    const totalCost = subtotal + overhead;
+    const marginPct = num('marginPct');
+    const sellingPrice = totalCost * (1 + marginPct/100);
+
+    const pricePerKg = effWeight > 0 ? sellingPrice / effWeight : 0;
+    const pricePerSqm = area > 0 ? sellingPrice / area : 0;
+
+    const grandTotal = sellingPrice * qty;
+
+    // ---- render ----
+    const resinLabel = state.resin === 'VIRGIN' ? 'VIRGIN 100%' : `PCR ${fmt(pcrRatio,0)}%`;
+    const formatText = {ROLL:'ROLL', SHEET:'SHEET', BAG:'BAG'}[state.format];
+    const productText = {BUBBLE:'AIR BUBBLE', BUBBLE_NW_PRINT:'AIR BUBBLE + NON-WOVEN + PE FILM พิมพ์ลาย'}[state.product];
+    $('out-spec').innerHTML = `${productText}<br>${state.layer} · ${formatText} · ${resinLabel}<br>${fmt(thickness,0)} micron · GSM ${fmt(gsm,1)} g/m²`;
+
+    const combined = state.product === 'BUBBLE_NW_PRINT';
+    $('row-nonwoven').style.display = combined ? 'flex' : 'none';
+    $('row-laminate').style.display = combined ? 'flex' : 'none';
+    $('row-purchasedfilm').style.display = combined ? 'flex' : 'none';
+    $('out-nwcost').textContent = baht(nwCost);
+    $('out-laminatecost').textContent = baht(laminateCost);
+    $('out-purchasedfilmcost').textContent = baht(purchasedFilmCost);
+
+    $('out-price').innerHTML = `${baht(sellingPrice)} <small id="out-unit-label">${unitLabel}</small>`;
+    $('out-pricekg').textContent = baht(pricePerKg);
+    $('out-pricesqm').textContent = baht(pricePerSqm);
+    $('out-weight').textContent = fmt(weight,3) + ' กก.';
+
+    $('out-effweight').textContent = fmt(effWeight,3) + ' กก.';
+    $('out-blendprice').textContent = baht(blendPrice) + ' /กก.';
+    $('out-matcost').textContent = baht(matCost);
+    $('out-proccost').textContent = baht(procCost);
+    $('out-formatlabel').textContent = formatLabel;
+    $('out-formatcost').textContent = baht(formatCost);
+    $('out-overhead').textContent = baht(overhead);
+    $('out-totalcost').textContent = baht(totalCost);
+
+    $('out-grandtotal').textContent = baht(grandTotal);
+    $('out-qty').textContent = fmt(qty,0) + ' ' + unitLabelShort;
+  }
+
+  calculate();
+})();
+</script>
+</body>
+</html>
